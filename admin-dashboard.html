@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affaire de Dingue 🔥 — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r:#FF1744;--o:#FF6D00;--y:#FFD600;--g:#00E676;--b:#2979FF;--pu:#AA00FF;
+  --n:#060608;--g1:#0f0f12;--g2:#161619;--g3:#1e1e24;--g4:#2a2a33;
+  --w:#F0F0F5;--t2:#777;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--n);color:var(--w);font-family:'Nunito',sans-serif;min-height:100vh;display:flex;}
+
+/* LOGIN SCREEN */
+#loginScreen{position:fixed;inset:0;background:var(--n);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.login-box{background:var(--g1);border:1.5px solid var(--g3);border-radius:20px;padding:40px 36px;width:100%;max-width:380px;text-align:center;}
+.login-logo{font-family:'Bebas Neue',cursive;font-size:2.5rem;letter-spacing:3px;background:linear-gradient(135deg,var(--r),var(--o),var(--y));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.login-sub{font-size:.8rem;color:var(--t2);margin-bottom:28px;font-weight:700;letter-spacing:1px;}
+.login-box input{width:100%;background:var(--g2);border:1.5px solid var(--g3);border-radius:10px;color:var(--w);font-family:'Nunito',sans-serif;font-size:.95rem;padding:12px 16px;outline:none;margin-bottom:14px;transition:border-color .2s;}
+.login-box input:focus{border-color:var(--r);}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--r),var(--o));border:none;color:#fff;padding:13px;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:900;font-size:.95rem;cursor:pointer;transition:opacity .2s;}
+.btn-login:hover{opacity:.88;}
+.login-err{color:var(--r);font-size:.8rem;margin-top:10px;display:none;}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:var(--g1);border-right:1.5px solid var(--g3);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;flex-shrink:0;}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid var(--g3);}
+.sb-logo .brand{font-family:'Bebas Neue',cursive;font-size:1.5rem;letter-spacing:2px;background:linear-gradient(135deg,var(--r),var(--o),var(--y));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sb-logo .sub{font-size:.68rem;color:var(--t2);font-weight:700;letter-spacing:1px;margin-top:2px;}
+.sb-nav{padding:14px 10px;flex:1;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--t2);transition:all .2s;margin-bottom:4px;}
+.sb-item:hover{background:var(--g3);color:var(--w);}
+.sb-item.active{background:rgba(255,23,68,.15);color:var(--r);border:1px solid rgba(255,23,68,.2);}
+.sb-item .ico{font-size:1.1rem;width:20px;text-align:center;}
+.sb-footer{padding:14px;border-top:1px solid var(--g3);}
+.sb-footer p{font-size:.7rem;color:#444;text-align:center;}
+.btn-logout{width:100%;background:var(--g3);border:none;color:var(--t2);padding:8px;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;margin-bottom:6px;transition:all .2s;}
+.btn-logout:hover{background:var(--r);color:#fff;}
+
+/* DB STATUS */
+.db-status{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.2);border-radius:8px;margin:8px 10px;font-size:.68rem;font-weight:700;color:var(--g);}
+.db-dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:blink 1.5s infinite;flex-shrink:0;}
+.db-status.offline{background:rgba(255,23,68,.08);border-color:rgba(255,23,68,.2);color:var(--r);}
+.db-status.offline .db-dot{background:var(--r);}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;min-height:100vh;}
+
+/* TOP BAR */
+.topbar{background:var(--g1);border-bottom:1.5px solid var(--g3);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:2px;color:var(--t2);}
+.topbar-title span{color:var(--w);}
+.topbar-r{display:flex;gap:10px;align-items:center;}
+.btn-add{background:linear-gradient(135deg,var(--r),var(--o));border:none;color:#fff;padding:8px 16px;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:900;font-size:.82rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:transform .15s;}
+.btn-add:hover{transform:translateY(-1px);}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--g);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.live-lbl{font-size:.72rem;font-weight:700;color:var(--g);}
+
+/* PAGES */
+.page{display:none;padding:24px;}.page.active{display:block;}
+
+/* KPIS */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.kpi{background:var(--g2);border:1.5px solid var(--g3);border-radius:14px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s;}
+.kpi:hover{border-color:var(--g4);}
+.kpi::before{content:'';position:absolute;inset:0;opacity:.06;border-radius:14px;}
+.kpi.kr::before{background:var(--r);}
+.kpi.kg::before{background:var(--g);}
+.kpi.ky::before{background:var(--y);}
+.kpi.kb::before{background:var(--b);}
+.kpi.kp::before{background:var(--pu);}
+.kpi-lbl{font-size:.68rem;font-weight:900;color:var(--t2);letter-spacing:1.5px;margin-bottom:8px;}
+.kpi-v{font-family:'Bebas Neue',cursive;font-size:2.2rem;line-height:1;}
+.kpi.kr .kpi-v{color:var(--r);}
+.kpi.kg .kpi-v{color:var(--g);}
+.kpi.ky .kpi-v{color:var(--y);}
+.kpi.kb .kpi-v{color:var(--b);}
+.kpi.kp .kpi-v{color:var(--pu);}
+.kpi-sub{font-size:.7rem;color:var(--t2);margin-top:4px;}
+.kpi-ico{position:absolute;right:14px;top:14px;font-size:1.6rem;opacity:.3;}
+
+/* SECTION TITLE */
+.sec-ttl{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:2px;margin-bottom:14px;display:flex;align-items:center;gap:12px;}
+.sec-ttl::after{content:'';flex:1;height:1.5px;background:linear-gradient(to right,var(--g3),transparent);}
+
+/* TABLE BOX */
+.tbox{background:var(--g2);border:1.5px solid var(--g3);border-radius:14px;overflow:hidden;margin-bottom:24px;}
+.thead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--g3);gap:10px;flex-wrap:wrap;}
+.thead-ttl{font-family:'Bebas Neue',cursive;font-size:1.2rem;letter-spacing:1px;}
+.thead-acts{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-sm{padding:6px 12px;border-radius:8px;font-size:.74rem;font-weight:700;cursor:pointer;border:none;font-family:'Nunito',sans-serif;transition:all .2s;}
+.btn-sm.grey{background:var(--g3);color:var(--w);}
+.btn-sm.grey:hover{background:var(--g4);}
+.btn-sm.red{background:#200808;border:1px solid var(--r);color:var(--r);}
+.btn-sm.red:hover{background:var(--r);color:#fff;}
+.tscroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--g1);}
+th{text-align:left;padding:10px 14px;font-size:.68rem;font-weight:900;letter-spacing:1.5px;color:var(--t2);border-bottom:1px solid var(--g3);white-space:nowrap;}
+td{padding:10px 14px;font-size:.81rem;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.st{display:inline-block;padding:3px 9px;border-radius:50px;font-size:.66rem;font-weight:900;letter-spacing:.5px;white-space:nowrap;}
+.st.nouveau{background:rgba(0,230,118,.12);color:var(--g);border:1px solid rgba(0,230,118,.25);}
+.st.contacte{background:rgba(41,121,255,.12);color:var(--b);border:1px solid rgba(41,121,255,.25);}
+.st.vendu{background:rgba(255,214,0,.12);color:var(--y);border:1px solid rgba(255,214,0,.25);}
+.st.annule{background:rgba(255,23,68,.12);color:var(--r);border:1px solid rgba(255,23,68,.25);}
+.ssel{background:var(--g3);border:1px solid var(--g4);color:var(--w);border-radius:6px;padding:3px 7px;font-size:.72rem;font-family:'Nunito',sans-serif;cursor:pointer;}
+.client-info{display:flex;flex-direction:column;gap:2px;}
+.client-name{font-weight:800;}
+.client-tel{color:var(--t2);font-size:.74rem;}
+.articles-list{font-size:.74rem;color:var(--t2);max-width:220px;}
+
+/* CHART */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+.chart-box{background:var(--g2);border:1.5px solid var(--g3);border-radius:14px;padding:18px;}
+.chart-box h3{font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:1px;color:var(--t2);margin-bottom:14px;}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;background:linear-gradient(to top,var(--r),var(--o));border-radius:5px 5px 0 0;min-height:4px;transition:height .4s;}
+.blbl{font-size:.58rem;color:var(--t2);font-weight:700;text-align:center;}
+.bval{font-size:.62rem;color:var(--y);font-weight:900;}
+
+/* MODALS */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.modal{background:var(--g1);border:1.5px solid var(--g3);border-radius:18px;padding:26px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;animation:slideUp .28s ease;}
+@keyframes slideUp{from{transform:translateY(36px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.mttl{font-family:'Bebas Neue',cursive;font-size:1.65rem;letter-spacing:2px;}
+.btn-x{background:var(--g3);border:none;color:var(--t2);width:30px;height:30px;border-radius:50%;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.btn-x:hover{background:var(--r);color:#fff;}
+.fg{margin-bottom:14px;}
+label{display:block;font-size:.78rem;font-weight:800;color:#ccc;margin-bottom:4px;letter-spacing:.5px;}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--g2);border:1.5px solid var(--g3);border-radius:9px;color:var(--w);font-family:'Nunito',sans-serif;font-size:.87rem;padding:9px 12px;outline:none;transition:border-color .2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--r);}
+textarea{resize:vertical;min-height:70px;}
+.pw{position:relative;}
+.pw input{padding-right:60px;}
+.fcfa{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--y);font-weight:900;font-size:.8rem;pointer-events:none;}
+.upl{border:2px dashed var(--g3);border-radius:11px;padding:22px;text-align:center;cursor:pointer;transition:border-color .2s;position:relative;}
+.upl:hover{border-color:var(--r);}
+.upl input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:none;background:none;padding:0;}
+.upl .ico{font-size:1.8rem;margin-bottom:3px;}
+.upl p{color:#555;font-size:.78rem;}
+.prev-img{width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-top:8px;display:none;}
+.btn-pub{width:100%;background:linear-gradient(135deg,var(--r),var(--o));border:none;color:#fff;padding:12px;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:900;font-size:.92rem;cursor:pointer;margin-top:4px;box-shadow:0 5px 18px rgba(255,23,68,.3);transition:opacity .2s,transform .15s;}
+.btn-pub:hover{opacity:.9;transform:translateY(-2px);}
+
+/* COMMANDE DETAIL */
+.order-detail{background:var(--g2);border-radius:10px;padding:14px;margin-bottom:12px;}
+.order-detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--g3);font-size:.84rem;}
+.order-detail-row:last-child{border-bottom:none;}
+.odr-lbl{color:var(--t2);font-weight:700;min-width:100px;}
+.odr-val{font-weight:800;text-align:right;flex:1;}
+.order-total-box{background:rgba(255,214,0,.08);border:1px solid rgba(255,214,0,.25);border-radius:10px;padding:12px;text-align:center;margin-bottom:12px;}
+.order-total-box .total-lbl{font-size:.75rem;color:var(--t2);font-weight:700;letter-spacing:1px;}
+.order-total-box .total-val{font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--y);}
+.btn-wa-call{width:100%;background:#25D366;border:none;color:#fff;padding:11px;border-radius:50px;font-weight:900;font-size:.88rem;cursor:pointer;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;}
+.btn-wa-call:hover{opacity:.88;}
+
+/* ARTICLES GRID ADMIN */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+.acard{background:var(--g2);border:1.5px solid var(--g3);border-radius:12px;overflow:hidden;transition:border-color .2s;}
+.acard:hover{border-color:var(--g4);}
+.acard-thumb{width:100%;aspect-ratio:4/3;background:var(--g3);display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;position:relative;}
+.acard-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.acard-body{padding:10px 12px;}
+.acard-title{font-weight:800;font-size:.82rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acard-price{font-family:'Bebas Neue',cursive;font-size:1.1rem;color:var(--y);margin-bottom:8px;}
+.acard-actions{display:flex;gap:6px;}
+.btn-del{background:#200808;border:1px solid var(--r);color:var(--r);padding:4px 10px;border-radius:6px;font-size:.7rem;font-weight:800;cursor:pointer;flex:1;transition:all .2s;}
+.btn-del:hover{background:var(--r);color:#fff;}
+
+/* FILTER */
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.filter-input{background:var(--g2);border:1.5px solid var(--g3);border-radius:8px;color:var(--w);font-family:'Nunito',sans-serif;font-size:.82rem;padding:7px 12px;outline:none;transition:border-color .2s;min-width:160px;}
+.filter-input:focus{border-color:var(--r);}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--g2);border:1.5px solid var(--r);color:var(--w);padding:10px 24px;border-radius:50px;font-weight:700;font-size:.86rem;z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* LOADING */
+.loading-overlay{position:fixed;inset:0;background:rgba(6,6,8,.9);z-index:8000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.loading-overlay.hidden{display:none;}
+.spinner{width:40px;height:40px;border:3px solid var(--g3);border-top-color:var(--r);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-lbl{font-size:.85rem;color:var(--t2);font-weight:700;}
+
+@media(max-width:768px){
+  .sidebar{width:60px;}
+  .sb-logo .brand,.sb-logo .sub,.sb-item span,.sb-footer{display:none;}
+  .main{margin-left:60px;}
+  .chart-row{grid-template-columns:1fr;}
+}
+@media(max-width:500px){.kpis{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">🔥 ADB Admin</div>
+    <div class="login-sub">ESPACE VENDEUR — ACCÈS RESTREINT</div>
+    <input type="password" id="loginPwd" placeholder="Mot de passe admin..." onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn-login" onclick="doLogin()">🔐 Connexion</button>
+    <div class="login-err" id="loginErr">❌ Mot de passe incorrect</div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-lbl" id="loadingLbl">Synchronisation de la base de données...</div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="brand">🔥 ADB Admin</div>
+    <div class="sub">ESPACE VENDEUR</div>
+  </div>
+  <div class="db-status" id="dbStatus"><div class="db-dot"></div><span id="dbStatusTxt">Base de données connectée</span></div>
+  <nav class="sb-nav">
+    <div class="sb-item active" onclick="goPage('dashboard',this)"><span class="ico">📊</span><span>Tableau de bord</span></div>
+    <div class="sb-item" onclick="goPage('commandes',this)"><span class="ico">📋</span><span>Commandes</span></div>
+    <div class="sb-item" onclick="goPage('articles',this)"><span class="ico">📦</span><span>Mes Articles</span></div>
+    <div class="sb-item" onclick="goPage('clients',this)"><span class="ico">👥</span><span>Clients</span></div>
+  </nav>
+  <div class="sb-footer">
+    <button class="btn-logout" onclick="doLogout()">🔓 Déconnexion</button>
+    <p>© Affaire de Dingue</p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle"><span>Tableau de Bord</span></div>
+    <div class="topbar-r">
+      <div class="live-dot"></div>
+      <span class="live-lbl">LIVE DB</span>
+      <button class="btn-add" onclick="openAdd()">+ Ajouter un article</button>
+    </div>
+  </div>
+
+  <!-- PAGE DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpis" id="kpis">
+      <div class="kpi kr"><div class="kpi-lbl">ARTICLES EN LIGNE</div><div class="kpi-v" id="kv-art">0</div><div class="kpi-sub">Articles publiés</div><div class="kpi-ico">🛒</div></div>
+      <div class="kpi kg"><div class="kpi-lbl">COMMANDES TOTALES</div><div class="kpi-v" id="kv-com">0</div><div class="kpi-sub">Depuis le début</div><div class="kpi-ico">📋</div></div>
+      <div class="kpi ky"><div class="kpi-lbl">COMMANDES VENDUES</div><div class="kpi-v" id="kv-ven">0</div><div class="kpi-sub">Statut : Vendu</div><div class="kpi-ico">✅</div></div>
+      <div class="kpi kb"><div class="kpi-lbl">REVENUS (FCFA)</div><div class="kpi-v" id="kv-rev">0</div><div class="kpi-sub">Commandes vendues</div><div class="kpi-ico">💰</div></div>
+      <div class="kpi kp"><div class="kpi-lbl">CLIENTS UNIQUES</div><div class="kpi-v" id="kv-cli">0</div><div class="kpi-sub">Numéros distincts</div><div class="kpi-ico">👥</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box"><h3>VENTES PAR CATÉGORIE</h3><div class="bars" id="chartBars"></div></div>
+      <div class="chart-box"><h3>COMMANDES PAR STATUT</h3><div class="bars" id="chartStatut"></div></div>
+    </div>
+    <div class="sec-ttl">📋 Dernières commandes</div>
+    <div class="tbox">
+      <div class="thead">
+        <div class="thead-ttl">Commandes récentes</div>
+        <div class="thead-acts">
+          <button class="btn-sm grey" onclick="exportCSV()">⬇ CSV</button>
+          <button class="btn-sm red" onclick="clearTx()">🗑 Vider</button>
+        </div>
+      </div>
+      <div class="tscroll"><table><thead><tr><th>#</th><th>CLIENT</th><th>ARTICLES</th><th>NB</th><th>TOTAL FCFA</th><th>PAIEMENT</th><th>DATE</th><th>STATUT</th><th>ACTION</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- PAGE COMMANDES -->
+  <div class="page" id="page-commandes">
+    <div class="filter-row">
+      <input class="filter-input" id="filterClient" placeholder="🔍 Rechercher client..." oninput="renderCommandes()">
+      <select class="filter-input" id="filterStatut" onchange="renderCommandes()">
+        <option value="">Tous les statuts</option>
+        <option value="nouveau">🟢 Nouveau</option>
+        <option value="contacte">🔵 Contacté</option>
+        <option value="vendu">🟡 Vendu</option>
+        <option value="annule">🔴 Annulé</option>
+      </select>
+    </div>
+    <div class="tbox">
+      <div class="thead">
+        <div class="thead-ttl">📋 Toutes les Commandes</div>
+        <div class="thead-acts">
+          <button class="btn-sm grey" onclick="exportCSV()">⬇ CSV</button>
+          <button class="btn-sm red" onclick="clearTx()">🗑 Vider tout</button>
+        </div>
+      </div>
+      <div class="tscroll"><table><thead><tr><th>#</th><th>CLIENT</th><th>TÉL</th><th>ADRESSE</th><th>ARTICLES</th><th>NB</th><th>TOTAL</th><th>PAIEMENT</th><th>DATE</th><th>STATUT</th><th>ACTION</th></tr></thead><tbody id="tbCommandes"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- PAGE ARTICLES -->
+  <div class="page" id="page-articles">
+    <div class="filter-row">
+      <input class="filter-input" id="filterArt" placeholder="🔍 Rechercher article..." oninput="renderArticles()">
+      <select class="filter-input" id="filterCat" onchange="renderArticles()">
+        <option value="">Toutes catégories</option>
+        <option>Électronique</option><option>Mode</option><option>Maison</option>
+        <option>Alimentation</option><option>Beauté</option><option>Sport</option><option>Autre</option>
+      </select>
+    </div>
+    <div class="admin-grid" id="adminGrid"></div>
+  </div>
+
+  <!-- PAGE CLIENTS -->
+  <div class="page" id="page-clients">
+    <div class="tbox">
+      <div class="thead"><div class="thead-ttl">👥 Base Clients</div></div>
+      <div class="tscroll"><table><thead><tr><th>#</th><th>NOM</th><th>TÉL</th><th>ADRESSE</th><th>COMMANDES</th><th>TOTAL FCFA</th><th>DERNIER ACHAT</th><th>WHATSAPP</th></tr></thead><tbody id="tbClients"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AJOUT ARTICLE -->
+<div class="overlay" id="ovAdd" onclick="cOv('ovAdd',event)">
+  <div class="modal">
+    <div class="mhead"><div class="mttl">📦 Nouvel Article</div><button class="btn-x" onclick="cM('ovAdd')">✕</button></div>
+    <div class="fg"><label>TITRE DE L'ARTICLE *</label><input type="text" id="fT" placeholder="Ex: iPhone 14 Pro Max 256Go"></div>
+    <div class="fg"><label>DESCRIPTION</label><textarea id="fD" placeholder="Décrivez l'article..."></textarea></div>
+    <div class="fg"><label>PRIX (FCFA) *</label><div class="pw"><input type="number" id="fP" placeholder="0"><span class="fcfa">FCFA</span></div></div>
+    <div class="fg"><label>CATÉGORIE *</label>
+      <select id="fC">
+        <option value="">— Choisir —</option>
+        <option>Électronique</option><option>Mode</option><option>Maison</option>
+        <option>Alimentation</option><option>Beauté</option><option>Sport</option><option>Autre</option>
+      </select>
+    </div>
+    <div class="fg"><label>PHOTO</label>
+      <div class="upl"><input type="file" accept="image/*" onchange="prevPhoto(event)"><div class="ico">📷</div><p>Cliquer pour ajouter une photo</p></div>
+      <img class="prev-img" id="prevImg">
+    </div>
+    <button class="btn-pub" onclick="publier()">🚀 Publier l'article (visible clients)</button>
+  </div>
+</div>
+
+<!-- MODAL DETAIL COMMANDE -->
+<div class="overlay" id="ovOrder" onclick="cOv('ovOrder',event)">
+  <div class="modal">
+    <div class="mhead"><div class="mttl">📋 Détail Commande</div><button class="btn-x" onclick="cM('ovOrder')">✕</button></div>
+    <div id="orderDetail"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIGURATION
+// ══════════════════════════════════════════════
+const ADMIN_PASSWORD = 'afd2024'; // ← Changez ce mot de passe !
+const WA = '2250502272207';
+const CE = {Électronique:'📱',Mode:'👗',Maison:'🏠',Alimentation:'🍔',Beauté:'💄',Sport:'⚽',Autre:'📦'};
+const CATS = Object.keys(CE);
+const STATUTS = ['nouveau','contacte','vendu','annule'];
+const STATUTS_LABELS = {nouveau:'🟢 Nouveau',contacte:'🔵 Contacté',vendu:'🟡 Vendu',annule:'🔴 Annulé'};
+
+// ══════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════
+function doLogin(){
+  const pwd = document.getElementById('loginPwd').value;
+  if(pwd === ADMIN_PASSWORD){
+    document.getElementById('loginScreen').style.display='none';
+    initDB();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('loginPwd').value='';
+    setTimeout(()=>document.getElementById('loginErr').style.display='none',3000);
+  }
+}
+
+function doLogout(){
+  if(confirm('Se déconnecter ?')){
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('loginPwd').value='';
+  }
+}
+
+// ══════════════════════════════════════════════
+// BASE DE DONNÉES PARTAGÉE (window.storage)
+// ══════════════════════════════════════════════
+let localData = {a:[], t:[]};
+let isOnline = false;
+
+async function initDB(){
+  showLoading('Chargement de la base de données...');
+  try {
+    await loadFromDB();
+    isOnline = true;
+    updateDBStatus(true);
+    hideLoading();
+    renderDash();
+    toast('✅ Base de données connectée !');
+  } catch(e){
+    console.error('DB init error:', e);
+    // Fallback to localStorage
+    localData = {
+      a: JSON.parse(localStorage.getItem('afd_a')||'[]'),
+      t: JSON.parse(localStorage.getItem('afd_t')||'[]')
+    };
+    isOnline = false;
+    updateDBStatus(false);
+    hideLoading();
+    renderDash();
+    toast('⚠️ Mode hors-ligne (localStorage)');
+  }
+}
+
+async function loadFromDB(){
+  const [artRes, txRes] = await Promise.all([
+    window.storage.get('afd_articles', true).catch(()=>null),
+    window.storage.get('afd_commandes', true).catch(()=>null)
+  ]);
+  localData.a = artRes ? JSON.parse(artRes.value) : [];
+  localData.t = txRes ? JSON.parse(txRes.value) : [];
+}
+
+async function saveArticlesToDB(){
+  try {
+    await window.storage.set('afd_articles', JSON.stringify(localData.a), true);
+    // Also mirror to localStorage for boutique-client fallback
+    localStorage.setItem('afd_a', JSON.stringify(localData.a));
+  } catch(e){
+    console.error('Save articles error:', e);
+    localStorage.setItem('afd_a', JSON.stringify(localData.a));
+  }
+}
+
+async function saveCommandesToDB(){
+  try {
+    await window.storage.set('afd_commandes', JSON.stringify(localData.t), true);
+    localStorage.setItem('afd_t', JSON.stringify(localData.t));
+  } catch(e){
+    console.error('Save commandes error:', e);
+    localStorage.setItem('afd_t', JSON.stringify(localData.t));
+  }
+}
+
+function db(){ return localData; }
+
+function updateDBStatus(online){
+  const el = document.getElementById('dbStatus');
+  const txt = document.getElementById('dbStatusTxt');
+  if(online){
+    el.classList.remove('offline');
+    txt.textContent = 'Base de données en ligne';
+  } else {
+    el.classList.add('offline');
+    txt.textContent = 'Mode hors-ligne';
+  }
+}
+
+function showLoading(msg){
+  document.getElementById('loadingLbl').textContent = msg||'Chargement...';
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+function hideLoading(){
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+let currentPage = 'dashboard';
+function goPage(p, el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles={dashboard:'Tableau de Bord',commandes:'Commandes',articles:'Mes Articles',clients:'Clients'};
+  document.getElementById('topbarTitle').innerHTML=`<span>${titles[p]||p}</span>`;
+  currentPage=p;
+  if(p==='dashboard') renderDash();
+  if(p==='commandes') renderCommandes();
+  if(p==='articles') renderArticles();
+  if(p==='clients') renderClients();
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDash(){
+  const d=db();
+  const vendu=d.t.filter(x=>x.s==='vendu');
+  const rev=vendu.reduce((s,x)=>s+Number(x.total||x.pr||0),0);
+  const clients=[...new Set(d.t.filter(x=>x.tel).map(x=>x.tel))];
+  document.getElementById('kv-art').textContent=d.a.length;
+  document.getElementById('kv-com').textContent=d.t.length;
+  document.getElementById('kv-ven').textContent=vendu.length;
+  document.getElementById('kv-rev').textContent=fmt(rev);
+  document.getElementById('kv-cli').textContent=clients.length;
+  const catCounts=CATS.map(c=>d.t.filter(x=>(x.articles||x.art||'').toLowerCase().includes(c.toLowerCase())).length);
+  const mx=Math.max(...catCounts,1);
+  document.getElementById('chartBars').innerHTML=CATS.map((c,i)=>{
+    const h=Math.max(Math.round((catCounts[i]/mx)*80),4);
+    return`<div class="bw"><div class="bval">${catCounts[i]}</div><div class="bar" style="height:${h}px"></div><div class="blbl">${CE[c]}</div></div>`;
+  }).join('');
+  const stCounts=STATUTS.map(s=>d.t.filter(x=>x.s===s).length);
+  const mx2=Math.max(...stCounts,1);
+  const stColors={nouveau:'var(--g)',contacte:'var(--b)',vendu:'var(--y)',annule:'var(--r)'};
+  document.getElementById('chartStatut').innerHTML=STATUTS.map((s,i)=>{
+    const h=Math.max(Math.round((stCounts[i]/mx2)*80),4);
+    return`<div class="bw"><div class="bval" style="color:${stColors[s]}">${stCounts[i]}</div><div class="bar" style="height:${h}px;background:${stColors[s]}"></div><div class="blbl">${s.slice(0,3)}</div></div>`;
+  }).join('');
+  const tb=document.getElementById('tbody');
+  if(!d.t.length){tb.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--t2);padding:28px;">Aucune commande encore</td></tr>`;return;}
+  tb.innerHTML=d.t.slice(0,10).map((tx,i)=>`<tr>
+    <td style="color:var(--t2)">#${d.t.length-i}</td>
+    <td><div class="client-info"><span class="client-name">${esc(tx.client||'Inconnu')}</span><span class="client-tel">${tx.tel||'-'}</span></div></td>
+    <td class="articles-list">${esc((tx.articles||tx.art||'-').slice(0,40))}${(tx.articles||tx.art||'').length>40?'…':''}</td>
+    <td style="text-align:center;font-weight:800">${tx.nbArticles||1}</td>
+    <td style="color:var(--y);font-weight:800">${fmt(tx.total||tx.pr||0)}</td>
+    <td style="color:var(--t2);font-size:.74rem">${tx.paiement||'WhatsApp'}</td>
+    <td style="color:var(--t2);font-size:.73rem">${new Date(tx.dt||tx.id).toLocaleDateString('fr-FR')}</td>
+    <td><span class="st ${tx.s}">${STATUTS_LABELS[tx.s]||tx.s}</span></td>
+    <td><button style="background:transparent;border:none;cursor:pointer;font-size:1rem;" onclick="openOrder(${i})">👁</button></td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// COMMANDES
+// ══════════════════════════════════════════════
+function renderCommandes(){
+  const d=db();
+  const qClient=(document.getElementById('filterClient')?.value||'').toLowerCase();
+  const qSt=document.getElementById('filterStatut')?.value||'';
+  let list=d.t.filter(tx=>{
+    const matchCli=!qClient||(tx.client||'').toLowerCase().includes(qClient)||(tx.tel||'').includes(qClient);
+    const matchSt=!qSt||tx.s===qSt;
+    return matchCli&&matchSt;
+  });
+  const tb=document.getElementById('tbCommandes');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="11" style="text-align:center;color:var(--t2);padding:28px;">Aucune commande trouvée</td></tr>`;return;}
+  tb.innerHTML=list.map((tx,i)=>`<tr>
+    <td style="color:var(--t2)">#${d.t.indexOf(tx)+1}</td>
+    <td><div class="client-info"><span class="client-name">${esc(tx.client||'Inconnu')}</span></div></td>
+    <td><a href="tel:${tx.tel}" style="color:var(--b);font-weight:700;text-decoration:none;">${tx.tel||'-'}</a></td>
+    <td style="max-width:150px;font-size:.76rem;color:var(--t2)">${esc(tx.adresse||'-')}</td>
+    <td class="articles-list">${esc((tx.articles||tx.art||'-').slice(0,35))}</td>
+    <td style="text-align:center;font-weight:800">${tx.nbArticles||1}</td>
+    <td style="color:var(--y);font-weight:800">${fmt(tx.total||tx.pr||0)} F</td>
+    <td style="font-size:.74rem;color:var(--t2)">${tx.paiement||'WA'}</td>
+    <td style="color:var(--t2);font-size:.73rem">${new Date(tx.dt||tx.id).toLocaleDateString('fr-FR')}</td>
+    <td><select class="ssel" onchange="chSt(${d.t.indexOf(tx)},this.value)">
+      ${STATUTS.map(s=>`<option value="${s}" ${tx.s===s?'selected':''}>${STATUTS_LABELS[s]}</option>`).join('')}
+    </select></td>
+    <td style="display:flex;gap:4px">
+      <button style="background:#25D366;border:none;color:#fff;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.8rem;" onclick="callWA('${tx.tel}','${esc(tx.client||'')}')">💬</button>
+      <button style="background:transparent;border:none;cursor:pointer;font-size:1rem;" onclick="openOrder(${d.t.indexOf(tx)})">👁</button>
+    </td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// ARTICLES
+// ══════════════════════════════════════════════
+function renderArticles(){
+  const d=db();
+  const q=(document.getElementById('filterArt')?.value||'').toLowerCase();
+  const cat=document.getElementById('filterCat')?.value||'';
+  const list=d.a.filter(a=>(!q||a.t.toLowerCase().includes(q))&&(!cat||a.c===cat));
+  const g=document.getElementById('adminGrid');
+  if(!list.length){g.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--t2)"><div style="font-size:3rem">📦</div><p>Aucun article trouvé</p></div>`;return;}
+  g.innerHTML=list.map((a,i)=>{
+    const idx=d.a.indexOf(a);
+    return`<div class="acard">
+      <div class="acard-thumb">${a.p?`<img src="${a.p}" alt="">`:CE[a.c]||'📦'}</div>
+      <div class="acard-body">
+        <div class="acard-title">${esc(a.t)}</div>
+        <div class="acard-price">${fmt(a.pr)} FCFA</div>
+        <div style="font-size:.7rem;color:var(--t2);margin-bottom:8px">${CE[a.c]||'📦'} ${a.c}</div>
+        <div class="acard-actions">
+          <button class="btn-del" onclick="delArt(${idx})">🗑 Supprimer</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// CLIENTS
+// ══════════════════════════════════════════════
+function renderClients(){
+  const d=db();
+  const clientMap={};
+  d.t.forEach(tx=>{
+    const key=tx.tel||tx.client||'inconnu';
+    if(!clientMap[key]) clientMap[key]={nom:tx.client||'Inconnu',tel:tx.tel||'-',adresse:tx.adresse||'-',commandes:[],total:0};
+    clientMap[key].commandes.push(tx);
+    clientMap[key].total+=Number(tx.total||tx.pr||0);
+  });
+  const clients=Object.values(clientMap).sort((a,b)=>b.commandes.length-a.commandes.length);
+  const tb=document.getElementById('tbClients');
+  if(!clients.length){tb.innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--t2);padding:28px;">Aucun client encore</td></tr>`;return;}
+  tb.innerHTML=clients.map((c,i)=>{
+    const dernier=c.commandes.sort((a,b)=>new Date(b.dt||b.id)-new Date(a.dt||a.id))[0];
+    return`<tr>
+      <td style="color:var(--t2)">${i+1}</td>
+      <td><div class="client-name">${esc(c.nom)}</div></td>
+      <td><a href="tel:${c.tel}" style="color:var(--b);font-weight:700;text-decoration:none;">${c.tel}</a></td>
+      <td style="font-size:.77rem;color:var(--t2);max-width:140px">${esc(c.adresse)}</td>
+      <td style="text-align:center;font-weight:800;color:var(--b)">${c.commandes.length}</td>
+      <td style="color:var(--y);font-weight:800">${fmt(c.total)} FCFA</td>
+      <td style="color:var(--t2);font-size:.73rem">${dernier?new Date(dernier.dt||dernier.id).toLocaleDateString('fr-FR'):'-'}</td>
+      <td><button style="background:#25D366;border:none;color:#fff;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem;" onclick="callWA('${c.tel}','${esc(c.nom)}')">💬 WA</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// ORDER DETAIL
+// ══════════════════════════════════════════════
+function openOrder(i){
+  const d=db(); const tx=d.t[i]; if(!tx)return;
+  const det=document.getElementById('orderDetail');
+  det.innerHTML=`
+    <div class="order-total-box"><div class="total-lbl">TOTAL COMMANDE</div><div class="total-val">${fmt(tx.total||tx.pr||0)} FCFA</div></div>
+    <div class="order-detail">
+      <div class="order-detail-row"><span class="odr-lbl">👤 Client</span><span class="odr-val">${esc(tx.client||'Inconnu')}</span></div>
+      <div class="order-detail-row"><span class="odr-lbl">📞 Téléphone</span><span class="odr-val">${tx.tel||'-'}</span></div>
+      <div class="order-detail-row"><span class="odr-lbl">📍 Adresse</span><span class="odr-val">${esc(tx.adresse||'-')}</span></div>
+      <div class="order-detail-row"><span class="odr-lbl">💳 Paiement</span><span class="odr-val">${tx.paiement||'WhatsApp'}</span></div>
+      <div class="order-detail-row"><span class="odr-lbl">📦 Articles</span><span class="odr-val">${esc(tx.articles||tx.art||'-')}</span></div>
+      <div class="order-detail-row"><span class="odr-lbl">🔢 Nb articles</span><span class="odr-val">${tx.nbArticles||1}</span></div>
+      <div class="order-detail-row"><span class="odr-lbl">📅 Date</span><span class="odr-val">${new Date(tx.dt||tx.id).toLocaleString('fr-FR')}</span></div>
+      ${tx.message?`<div class="order-detail-row"><span class="odr-lbl">💬 Message</span><span class="odr-val">${esc(tx.message)}</span></div>`:''}
+    </div>
+    <div style="margin-bottom:8px">
+      <label style="margin-bottom:6px">Statut de la commande</label>
+      <select class="ssel" style="width:100%;padding:8px;" onchange="chSt(${i},this.value)">
+        ${STATUTS.map(s=>`<option value="${s}" ${tx.s===s?'selected':''}>${STATUTS_LABELS[s]}</option>`).join('')}
+      </select>
+    </div>
+    ${tx.tel?`<button class="btn-wa-call" onclick="callWA('${tx.tel}','${esc(tx.client||'')}')">💬 Contacter ${esc(tx.client||'le client')} sur WhatsApp</button>`:''}`;
+  oO('ovOrder');
+}
+
+function callWA(tel,nom){
+  const msg=encodeURIComponent(`Bonjour ${nom} ! Je vous contacte depuis Affaire de Dingue concernant votre commande.`);
+  window.open(`https://wa.me/${tel.replace(/[^0-9]/g,'')}?text=${msg}`,'_blank');
+}
+
+// ══════════════════════════════════════════════
+// AJOUT ARTICLE (écrit dans la DB partagée)
+// ══════════════════════════════════════════════
+let photoData=null;
+function openAdd(){
+  ['fT','fD','fP','fC'].forEach(i=>document.getElementById(i).value='');
+  photoData=null;
+  document.getElementById('prevImg').style.display='none';
+  oO('ovAdd');
+}
+function prevPhoto(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{photoData=ev.target.result;const i=document.getElementById('prevImg');i.src=photoData;i.style.display='block';};
+  r.readAsDataURL(f);
+}
+async function publier(){
+  const t=document.getElementById('fT').value.trim();
+  const pr=parseFloat(document.getElementById('fP').value);
+  const c=document.getElementById('fC').value;
+  if(!t)return toast('⚠️ Titre requis !');
+  if(!pr||pr<=0)return toast('⚠️ Prix invalide !');
+  if(!c)return toast('⚠️ Catégorie requise !');
+  showLoading('Publication de l\'article...');
+  localData.a.unshift({id:Date.now(),t,d:document.getElementById('fD').value.trim(),pr,c,p:photoData,dt:new Date().toISOString()});
+  await saveArticlesToDB();
+  hideLoading();
+  cM('ovAdd');
+  toast('🎉 Article publié ! Visible chez les clients.');
+  if(currentPage==='dashboard') renderDash();
+  if(currentPage==='articles') renderArticles();
+}
+
+async function delArt(idx){
+  if(!confirm('Supprimer cet article ?'))return;
+  showLoading('Suppression...');
+  localData.a.splice(idx,1);
+  await saveArticlesToDB();
+  hideLoading();
+  renderArticles();
+  toast('🗑 Article supprimé');
+}
+
+async function chSt(i,v){
+  localData.t[i].s=v;
+  await saveCommandesToDB();
+  renderDash();renderCommandes();
+  toast('✅ Statut mis à jour');
+}
+
+async function clearTx(){
+  if(!confirm('Vider toutes les commandes ?'))return;
+  showLoading('Suppression...');
+  localData.t=[];
+  await saveCommandesToDB();
+  hideLoading();
+  renderDash();renderCommandes();
+  toast('🗑 Commandes effacées');
+}
+
+function exportCSV(){
+  const d=db();
+  if(!d.t.length)return toast('Aucune commande à exporter');
+  const rows=[['#','Client','Téléphone','Adresse','Articles','Nb Articles','Total FCFA','Paiement','Date','Statut'],
+    ...d.t.map((tx,i)=>[i+1,tx.client||'',tx.tel||'',tx.adresse||'',tx.articles||tx.art||'',tx.nbArticles||1,tx.total||tx.pr||0,tx.paiement||'',new Date(tx.dt||tx.id).toLocaleDateString('fr-FR'),tx.s])];
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='afd_commandes_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  toast('⬇ CSV téléchargé !');
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function oO(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function cM(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+function cOv(id,e){if(e.target===document.getElementById(id))cM(id);}
+function fmt(n){return Number(n).toLocaleString('fr-FR');}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
+
+// Auto-refresh
+setInterval(async()=>{
+  if(document.getElementById('loginScreen').style.display==='none'){
+    try { await loadFromDB(); if(currentPage==='dashboard') renderDash(); if(currentPage==='commandes') renderCommandes(); } catch(e){}
+  }
+},20000);
+</script>
+</body>
+</html>
